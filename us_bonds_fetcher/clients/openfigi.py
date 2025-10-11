@@ -25,11 +25,15 @@ class OpenFIGIClient(BaseAPIClient):
             api_key: Optional OpenFIGI API key (increases rate limits)
             **kwargs: Additional arguments for BaseAPIClient
             
-        Note: API key is optional but recommended for higher rate limits.
+        Note: 
+            API key is optional but recommended for higher rate limits.
+            Rate limits: 25 requests/minute (with or without key)
+            Batch size: 10 jobs/request without key, 100 with key
         """
         # OpenFIGI allows unauthenticated requests with lower limits
-        super().__init__(api_key=api_key, rate_limit_calls=25, rate_limit_period=60, **kwargs)
-        logger.info("Initialized OpenFIGI API client")
+        # Use 20/60 to leave buffer and avoid rate limits (docs say 25/min)
+        super().__init__(api_key=api_key, rate_limit_calls=20, rate_limit_period=60, **kwargs)
+        logger.info(f"Initialized OpenFIGI API client (API key: {'present' if api_key else 'absent'})")
     
     def _get_base_url(self) -> str:
         """Get OpenFIGI API base URL."""
@@ -88,7 +92,15 @@ class OpenFIGIClient(BaseAPIClient):
                     continue
                 
                 if "data" in result:
-                    for item in result["data"]:
+                    data_items = result["data"]
+                    # Log when multiple matches found
+                    if len(data_items) > 1:
+                        logger.warning(
+                            f"Multiple matches ({len(data_items)}) found for "
+                            f"{id_type}={id_value}. Returning all matches."
+                        )
+                    
+                    for item in data_items:
                         metadata = self._parse_figi_data(item)
                         if metadata:
                             metadata_list.append(metadata)
@@ -211,10 +223,23 @@ class OpenFIGIClient(BaseAPIClient):
         Returns:
             List of lists of BondMetadata objects (one list per identifier)
             
-        Note: Limited to 100 identifiers per request by OpenFIGI
+        Raises:
+            ValueError: If batch size exceeds limits
+            APIError: On API errors
+            
+        Note: 
+            OpenFIGI limits batch sizes to:
+            - 10 jobs without API key
+            - 100 jobs with API key
+            Returns HTTP 413 if limit exceeded.
         """
-        if len(identifiers) > 100:
-            raise ValueError("OpenFIGI bulk mapping limited to 100 identifiers per request")
+        max_jobs = 100 if self.api_key else 10
+        
+        if len(identifiers) > max_jobs:
+            raise ValueError(
+                f"Too many jobs ({len(identifiers)}). Max is {max_jobs} "
+                f"({'with' if self.api_key else 'without'} API key)"
+            )
         
         try:
             response = self._post("mapping", data=identifiers)

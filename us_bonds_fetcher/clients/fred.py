@@ -85,6 +85,13 @@ class FREDClient(BaseAPIClient):
         response = self._get("series/observations", params=params)
         data = response.json()
         
+        # Check for FRED API error response
+        if "error_code" in data:
+            raise APIError(
+                f"FRED API error {data['error_code']}: "
+                f"{data.get('error_message', 'Unknown error')}"
+            )
+        
         if "observations" not in data:
             raise APIError(f"Invalid response from FRED API for series {series_id}")
         
@@ -122,15 +129,17 @@ class FREDClient(BaseAPIClient):
         
         yields = []
         for obs in observations:
-            # Skip missing values (marked as '.')
-            if obs["value"] == ".":
+            # Skip missing values (FRED uses '.' for missing data)
+            value = obs.get("value")
+            if value == "." or value is None or value == "":
+                logger.debug(f"Skipping missing value for date {obs.get('date')}")
                 continue
             
             try:
                 yield_obj = TreasuryYield(
                     date=datetime.strptime(obs["date"], "%Y-%m-%d").date(),
                     maturity=maturity,
-                    yield_value=Decimal(obs["value"]),
+                    yield_value=Decimal(value),
                     source=DataSource.FRED,
                     quality=DataQuality.HIGH,
                     metadata={

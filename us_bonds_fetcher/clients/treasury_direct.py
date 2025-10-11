@@ -5,7 +5,7 @@ TreasuryDirect API client for individual Treasury securities and auction data.
 import logging
 from datetime import date, datetime
 from typing import List, Optional, Dict, Any
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 import xml.etree.ElementTree as ET
 
 import xmltodict
@@ -166,7 +166,7 @@ class TreasuryDirectClient(BaseAPIClient):
             if rate_str:
                 try:
                     interest_rate = Decimal(str(rate_str))
-                except (ValueError, TypeError):
+                except (ValueError, TypeError, InvalidOperation):
                     pass
             
             # Get price if available
@@ -175,7 +175,7 @@ class TreasuryDirectClient(BaseAPIClient):
             if price_str:
                 try:
                     price = Decimal(str(price_str))
-                except (ValueError, TypeError):
+                except (ValueError, TypeError, InvalidOperation):
                     pass
             
             return TreasurySecurity(
