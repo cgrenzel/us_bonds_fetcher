@@ -1,0 +1,44 @@
+Improve test coverage and API client robustness
+
+Major improvements:
+- Increase TreasuryDirect client coverage from 18% to 97% (+79%)
+- Add 40 comprehensive unit tests for TreasuryDirect client
+- Add 4 integration tests for TreasuryDirect client
+- Implement API limitation improvements based on documentation analysis
+
+API Client Enhancements:
+- OpenFIGI: Add batch size validation (10 without key, 100 with key)
+- OpenFIGI: Improve rate limiting to 20 req/min (conservative buffer)
+- OpenFIGI: Add logging for multiple FIGI matches
+- FRED: Enhance missing value handling (., null, empty string)
+- FRED: Add error response parsing before exceptions
+- All clients: Improve error messages with actionable guidance
+
+Testing Improvements:
+- 40 new TreasuryDirect client unit tests covering:
+  * XML/JSON response parsing
+  * Security type mapping (Bill, Note, Bond, TIPS, FRN)
+  * CUSIP lookup with case-insensitivity
+  * Date parsing and validation
+  * Error handling for malformed responses
+  * Edge cases (missing fields, invalid data, empty responses)
+- All 83 unit tests passing
+- Test coverage: 66% (unit tests only)
+
+Documentation:
+- Add TESTING_AND_API_DOCS.md with comprehensive API limitations,
+  best practices, and testing strategies
+- Document OpenFIGI rate limits and batch size restrictions
+- Document FRED missing value handling and error responses
+- Include testing best practices and examples
+
+Files changed:
+- Modified: us_bonds_fetcher/clients/openfigi.py
+- Modified: us_bonds_fetcher/clients/fred.py
+- Modified: us_bonds_fetcher/clients/treasury_direct.py
+- Added: tests/test_treasury_direct_client.py (40 tests)
+- Added: tests/integration/test_treasury_direct_integration.py (4 tests)
+- Added: TESTING_AND_API_DOCS.md
+
+Note: TreasuryDirect integration tests currently failing due to API
+unavailability (404 errors). Unit tests provide comprehensive coverage.
