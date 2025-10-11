@@ -12,3 +12,4 @@ Don't botter about backwards compatibility. Lets keep the code clean and optimiz
 This VSCode uses powershell on windows 10.
 This library will be private, at github repo, only used and accessible by me on my python projects, in the pip install fashion.
 don't use mocking. If data is not available, don't fake it.
+Use powershell commands. Is windows 10.

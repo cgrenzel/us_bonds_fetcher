@@ -588,8 +588,6 @@ FRED_API_KEY=your_fred_api_key_here
 OPENFIGI_API_KEY=your_openfigi_api_key_here
 ```
 
-See `ENV_SETUP.md` for detailed environment configuration instructions.
-
 ## Performance Considerations
 
 ### Rate Limits
@@ -652,30 +650,7 @@ def get_cached_bond(cusip: str):
 - Check Python version >= 3.8
 - Verify all dependencies: `pip install -r requirements.txt`
 
-## Contributing
-
-Contributions are welcome! Please:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes
-4. Add/update tests
-5. Run tests (`pytest tests/ -v`)
-6. Commit your changes (`git commit -m 'Add amazing feature'`)
-7. Push to branch (`git push origin feature/amazing-feature`)
-8. Open a Pull Request
-
-See `CONTRIBUTING.md` for detailed guidelines.
-
-## License
-
-MIT License - see `LICENSE` file for details.
-
-## Changelog
-
-See `CHANGELOG.md` for version history and changes.
-
-## Acknowledgments
+## Data Sources
 
 Data provided by:
 - **Federal Reserve Bank of St. Louis (FRED)** - Treasury yield data
@@ -688,8 +663,6 @@ This library is for informational purposes only. The data provided should not be
 
 ## Support
 
-- **Documentation**: See this README and `ENV_SETUP.md`
-- **Issues**: Open an issue on GitHub
 - **Examples**: Check the `examples/` directory
 
 ## Related Resources
